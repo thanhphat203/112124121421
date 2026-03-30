@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Crypto Daily Insights</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Marked.js để live preview Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- highlight.js cho code trong preview -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg:      '#0a0a0a',
+            surface: '#111111',
+            card:    '#161616',
+            border:  '#222222',
+            neon:    '#00ff9d',
+            gold:    '#ffd700',
+            muted:   '#888888',
+            textMain:'#f0f0f0',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body:    ['Outfit', 'sans-serif'],
+            mono:    ['"DM Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #f0f0f0;
+      font-family: 'Outfit', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Noise grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      opacity: 0.4;
+    }
+
+    .neon-text { color: #00ff9d; }
+    .gold-text { color: #ffd700; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: #00ff9d33; border-radius: 4px; }
+
+    /* ── Form inputs ── */
+    .form-input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #222;
+      color: #f0f0f0;
+      border-radius: 10px;
+      padding: 0.6rem 0.875rem;
+      font-size: 0.9rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus {
+      border-color: #00ff9d55;
+      box-shadow: 0 0 0 3px rgba(0,255,157,0.07);
+    }
+    .form-input::placeholder { color: #555; }
+    select.form-input option { background: #1a1a1a; }
+
+    textarea.form-input { resize: vertical; line-height: 1.6; }
+
+    /* ── Markdown editor ── */
+    #mdContent {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.875rem;
+      line-height: 1.75;
+      min-height: 420px;
+      tab-size: 2;
+    }
+
+    /* ── Editor toolbar buttons ── */
+    .toolbar-btn {
+      padding: 0.3rem 0.5rem;
+      font-size: 0.8rem;
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      color: #888;
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .toolbar-btn:hover { color: #f0f0f0; border-color: #00ff9d44; background: #1a1a1a; }
+
+    /* ── Preview pane ── */
+    #mdPreview {
+      font-size: 0.9375rem; line-height: 1.8; color: #ccc;
+      min-height: 420px; padding: 1.25rem; overflow-y: auto;
+    }
+    #mdPreview h1,#mdPreview h2,#mdPreview h3 { font-family:'Syne',sans-serif; font-weight:700; color:#f0f0f0; margin:1.5rem 0 0.5rem; }
+    #mdPreview h2 { font-size:1.3rem; border-bottom:1px solid #222; padding-bottom:.5rem; }
+    #mdPreview h3 { font-size:1.1rem; color:#00ff9d; }
+    #mdPreview p { margin-bottom:1rem; }
+    #mdPreview strong { color:#f0f0f0; }
+    #mdPreview a { color:#00ff9d; text-decoration:underline; }
+    #mdPreview ul { padding-left:1.25rem; margin-bottom:1rem; }
+    #mdPreview ul li { list-style:none; position:relative; padding-left:0.5rem; margin-bottom:.3rem; }
+    #mdPreview ul li::before { content:'▸'; color:#00ff9d; position:absolute; left:-1rem; }
+    #mdPreview ol { padding-left:1.5rem; margin-bottom:1rem; }
+    #mdPreview blockquote { border-left:3px solid #00ff9d; background:rgba(0,255,157,.04); padding:.75rem 1rem; margin:1rem 0; border-radius:0 8px 8px 0; color:#888; font-style:italic; }
+    #mdPreview blockquote p { margin:0; }
+    #mdPreview code:not(.hljs) { background:#1a1a1a; border:1px solid #2a2a2a; color:#00ff9d; font-family:'DM Mono',monospace; font-size:.85em; padding:.15em .4em; border-radius:4px; }
+    #mdPreview pre { background:#111 !important; border:1px solid #222; border-radius:10px; padding:1rem; overflow-x:auto; margin:1rem 0; font-size:.85rem; }
+    #mdPreview pre code { background:none !important; border:none !important; color:inherit !important; padding:0 !important; }
+    #mdPreview table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.875rem; }
+    #mdPreview th { background:#161616; color:#00ff9d; font-family:'Syne',sans-serif; font-weight:600; text-align:left; padding:.5rem .75rem; border:1px solid #222; }
+    #mdPreview td { padding:.5rem .75rem; border:1px solid #1e1e1e; color:#bbb; }
+    #mdPreview img { max-width:100%; border-radius:8px; border:1px solid #222; }
+    #mdPreview .yt-embed { position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:10px; margin:1rem 0; }
+    #mdPreview .yt-embed iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+    #mdPreview hr { border:none; border-top:1px solid #222; margin:1.5rem 0; }
+
+    /* ── Post list table ── */
+    .post-row:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ── Badges ── */
+    .badge-news    { background:rgba(59,130,246,.15);color:#60a5fa; }
+    .badge-insight { background:rgba(168,85,247,.15);color:#c084fc; }
+    .badge-coin    { background:rgba(0,255,157,.12);color:#00ff9d; }
+    .badge-market  { background:rgba(255,215,0,.12);color:#ffd700; }
+    .badge-onchain { background:rgba(249,115,22,.15);color:#fb923c; }
+    .badge-draft   { background:rgba(100,100,100,.15);color:#888; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+      padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 0.875rem; font-weight: 500;
+      animation: toastIn 0.3s ease;
+      max-width: 360px;
+    }
+    .toast-success { background: #00ff9d; color: #0a0a0a; }
+    .toast-error   { background: #ef4444; color: #fff; }
+    .toast-info    { background: #3b82f6; color: #fff; }
+    @keyframes toastIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── Delete confirm ── */
+    #deleteModal { display:none; }
+    #deleteModal.show { display:flex; }
+
+    /* ── Tabs ── */
+    .tab-btn { transition: all 0.2s; }
+    .tab-btn.active { color: #00ff9d; border-color: #00ff9d; }
+
+    /* ── Word count ── */
+    #wordCount { font-family: 'DM Mono', monospace; }
+
+    /* Image preview */
+    #imagePreview { transition: all 0.3s; }
+  </style>
+</head>
+<body class="relative min-h-screen">
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-50 border-b border-border backdrop-blur-xl relative" style="background:rgba(10,10,10,0.95)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+          <a href="index.html" class="flex items-center gap-2.5 group">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#00ff9d,#00cc7a)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-lg">Crypto<span class="neon-text">Daily</span></span>
+          </a>
+          <div class="hidden sm:flex items-center gap-2 text-xs text-muted">
+            <span class="text-border">/</span>
+            <span class="flex items-center gap-1.5">
+              <svg class="text-neon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Admin Panel
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="postCount" class="hidden sm:flex items-center gap-1.5 text-xs text-muted">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="postCountText">0 bài viết</span>
+          </div>
+          <!-- Import JSON -->
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+            <input type="file" id="importFile" accept=".json" class="hidden" />
+          </label>
+          <!-- Export JSON -->
+          <button id="exportBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-neon/30 text-neon hover:bg-neon/10 transition-all">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export JSON
+          </button>
+          <!-- View site -->
+          <a href="index.html" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-neon/10 border border-neon/30 text-neon hover:bg-neon/20 transition-all">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View Site
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN
+  ════════════════════════════════════════════ -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ═══════════════════════ FORM SECTION ═══════════════════════ -->
+    <div class="bg-card border border-border rounded-2xl overflow-hidden mb-10">
+
+      <!-- Form Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 border-b border-border bg-surface">
+        <div>
+          <h2 id="formTitle" class="font-display font-bold text-lg text-textMain">✍️ Viết bài mới</h2>
+          <p id="formSubtitle" class="text-xs text-muted mt-0.5">Điền thông tin bên dưới và publish hoặc save draft</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="cancelEditBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted hover:text-textMain transition-all">
+            Hủy chỉnh sửa
+          </button>
+          <span id="editingId" class="hidden text-xs text-gold font-mono"></span>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+
+        <!-- Row 1: Title + Slug -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              Title <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="fTitle" class="form-input" placeholder="Bitcoin Breaks $100K: What Comes Next..." />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              Slug
+              <span class="text-neon ml-2 normal-case tracking-normal font-normal text-xs">(tự động generate)</span>
+            </label>
+            <input type="text" id="fSlug" class="form-input font-mono text-xs" placeholder="bitcoin-breaks-100k-what-comes-next" />
+          </div>
+        </div>
+
+        <!-- Row 2: Category + Tags + Author -->
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Category <span class="text-red-500">*</span></label>
+            <select id="fCategory" class="form-input">
+              <option value="">-- Chọn category --</option>
+              <option value="News">News</option>
+              <option value="Insight">Insight</option>
+              <option value="Coin Analysis">Coin Analysis</option>
+              <option value="Market Update">Market Update</option>
+              <option value="On-chain">On-chain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">
+              Tags
+              <span class="text-muted/60 ml-1 normal-case tracking-normal font-normal">(cách bởi dấu phẩy)</span>
+            </label>
+            <input type="text" id="fTags" class="form-input" placeholder="Bitcoin, BTC, Bull Run" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Author</label>
+            <input type="text" id="fAuthor" class="form-input" placeholder="Crypto Daily Team" value="Crypto Daily Team" />
+          </div>
+        </div>
+
+        <!-- Featured Image -->
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Featured Image URL</label>
+          <input type="url" id="fImage" class="form-input" placeholder="https://images.unsplash.com/photo-xxx?w=1200" />
+          <!-- Image Preview -->
+          <div id="imagePreview" class="hidden mt-3">
+            <div class="relative rounded-xl overflow-hidden border border-border" style="max-height:200px">
+              <img id="imagePreviewEl" src="" alt="Preview" class="w-full object-cover" style="max-height:200px;object-position:center" />
+              <button id="clearImage" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-bg/80 border border-border text-muted hover:text-textMain flex items-center justify-center transition-all">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Excerpt -->
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wider">Excerpt <span class="text-red-500">*</span></label>
+          <textarea id="fExcerpt" class="form-input" rows="2" maxlength="300"
+            placeholder="Mô tả ngắn gọn về bài viết, hiển thị trên trang chủ (tối đa 300 ký tự)..."></textarea>
+          <div class="flex justify-end mt-1">
+            <span id="excerptCount" class="text-xs text-muted font-mono">0/300</span>
+          </div>
+        </div>
+
+        <!-- ── MARKDOWN EDITOR ── -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+            <label class="block text-xs font-medium text-muted uppercase tracking-wider">Content (Markdown) <span class="text-red-500">*</span></label>
+            <div class="flex items-center gap-2">
+              <span id="wordCount" class="text-xs text-muted">0 words</span>
+              <!-- Editor / Preview tabs -->
+              <div class="flex rounded-lg border border-border overflow-hidden text-xs">
+                <button id="tabEditor" class="tab-btn active px-3 py-1.5 border-b-2 border-neon bg-neon/5 text-neon font-medium" onclick="switchTab('editor')">Editor</button>
+                <button id="tabPreview" class="tab-btn px-3 py-1.5 border-b-2 border-transparent text-muted hover:text-textMain font-medium" onclick="switchTab('preview')">Preview</button>
+                <button id="tabSplit" class="tab-btn px-3 py-1.5 border-b-2 border-transparent text-muted hover:text-textMain font-medium hidden sm:block" onclick="switchTab('split')">Split</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div id="editorToolbar" class="flex flex-wrap gap-1.5 mb-2 p-2.5 rounded-t-xl border border-border border-b-0 bg-surface">
+            <button class="toolbar-btn" title="Bold" onclick="insertMd('**', '**', 'bold text')"><b>B</b></button>
+            <button class="toolbar-btn" title="Italic" onclick="insertMd('*', '*', 'italic text')"><i>I</i></button>
+            <button class="toolbar-btn" title="Heading 2" onclick="insertMd('\n## ', '', 'Heading 2')">H2</button>
+            <button class="toolbar-btn" title="Heading 3" onclick="insertMd('\n### ', '', 'Heading 3')">H3</button>
+            <button class="toolbar-btn" title="Blockquote" onclick="insertMd('\n> ', '', 'Quote here')">❝</button>
+            <button class="toolbar-btn" title="Inline code" onclick="insertMd('`', '`', 'code')">code</button>
+            <button class="toolbar-btn" title="Code block" onclick="insertMd('\n```javascript\n', '\n```', 'your code here')">```</button>
+            <button class="toolbar-btn" title="Unordered list" onclick="insertMd('\n- ', '', 'List item')">• List</button>
+            <button class="toolbar-btn" title="Ordered list" onclick="insertMd('\n1. ', '', 'List item')">1. List</button>
+            <button class="toolbar-btn" title="Link" onclick="insertLink()">🔗 Link</button>
+            <button class="toolbar-btn" title="Image" onclick="insertImage()">🖼️ Image</button>
+            <button class="toolbar-btn" title="YouTube embed (paste URL)" onclick="insertYoutube()">▶ YouTube</button>
+            <button class="toolbar-btn" title="Table" onclick="insertTable()">⊞ Table</button>
+            <button class="toolbar-btn" title="Divider" onclick="insertMd('\n\n---\n\n', '', '')">— HR</button>
+          </div>
+
+          <!-- Editor + Preview area -->
+          <div id="editorWrap" class="rounded-b-xl border border-border overflow-hidden" style="min-height:420px">
+            <!-- Editor pane -->
+            <div id="editorPane" class="h-full">
+              <textarea id="mdContent" class="form-input rounded-none border-none w-full"
+                style="min-height:420px;resize:vertical"
+                placeholder="# Tiêu đề bài viết
+
+Viết nội dung Markdown ở đây...
+
+## Heading 2
+Paragraph text, **bold**, *italic*, `inline code`.
+
+> Blockquote
+
+```javascript
+// Code block
+const x = 42;
+```
+
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+(URL YouTube trên dòng riêng sẽ tự embed thành iframe)"></textarea>
+            </div>
+            <!-- Preview pane (hidden by default) -->
+            <div id="previewPane" class="hidden h-full border-l border-border">
+              <div id="mdPreview" class="h-full overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="publishBtn"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-bg transition-all hover:scale-105 hover:opacity-90"
+            style="background:linear-gradient(135deg,#00ff9d,#00cc7a);box-shadow:0 0 20px rgba(0,255,157,0.2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+            Publish
+          </button>
+          <button id="draftBtn"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium border border-border text-muted hover:border-neon/30 hover:text-textMain transition-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save as Draft
+          </button>
+          <button id="clearFormBtn"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-border text-muted hover:text-red-400 hover:border-red-400/30 transition-all">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear Form
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ POSTS LIST ═══════════════════════ -->
+    <div class="bg-card border border-border rounded-2xl overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 border-b border-border bg-surface">
+        <div>
+          <h2 class="font-display font-bold text-lg text-textMain">📋 Tất cả bài viết</h2>
+          <p class="text-xs text-muted mt-0.5">Quản lý, chỉnh sửa hoặc xóa bài viết</p>
+        </div>
+        <!-- Search posts -->
+        <div class="relative w-full sm:w-64">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="adminSearch" placeholder="Tìm bài viết..."
+            class="form-input pl-9 rounded-lg text-xs py-2" />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border bg-surface/50">
+              <th class="text-left px-5 py-3 text-xs font-semibold text-muted uppercase tracking-wider w-1/2">Bài viết</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">Category</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Trạng thái</th>
+              <th class="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">Ngày</th>
+              <th class="text-right px-5 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="postsTableBody">
+            <tr>
+              <td colspan="5" class="text-center py-16 text-muted">
+                <div class="text-3xl mb-3">📄</div>
+                <p>Chưa có bài viết nào.</p>
+                <p class="text-xs mt-1">Hãy viết bài đầu tiên ở form bên trên.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       DELETE CONFIRM MODAL
+  ════════════════════════════════════════════ -->
+  <div id="deleteModal" class="fixed inset-0 z-50 items-center justify-center bg-bg/80 backdrop-blur-sm">
+    <div class="bg-card border border-border rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
+          <svg class="text-red-400" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-textMain mb-2">Xóa bài viết?</h3>
+        <p class="text-sm text-muted">Hành động này không thể hoàn tác. Bài viết sẽ bị xóa khỏi localStorage.</p>
+        <p id="deletePostTitle" class="text-sm text-gold font-medium mt-2 italic"></p>
+      </div>
+      <div class="flex gap-3">
+        <button id="cancelDelete" class="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted hover:text-textMain transition-all">Hủy</button>
+        <button id="confirmDelete" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-semibold hover:bg-red-600 transition-all">Xóa bài viết</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT — ADMIN LOGIC
+  ════════════════════════════════════════════ -->
+  <script>
+  // ════════════════════════════════════
+  //  STATE
+  // ════════════════════════════════════
+  let posts = [];         // Mảng tất cả bài viết
+  let editingId = null;   // ID bài đang chỉnh sửa (null = bài mới)
+  let deleteTargetId = null;
+  let currentTab = 'editor';
+
+  const STORAGE_KEY = 'cryptodaily_posts';
+
+  // ════════════════════════════════════
+  //  HELPERS
+  // ════════════════════════════════════
+  const $ = id => document.getElementById(id);
+
+  // Tạo slug từ title
+  function generateSlug(str) {
+    return str
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // bỏ dấu tiếng Việt
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/[\s_]+/g, '-')
+      .replace(/-+/g, '-');
+  }
+
+  // Tạo unique ID
+  function genId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+  }
+
+  // Format ngày
+  function formatDate(dateStr) {
+    return new Date(dateStr).toLocaleDateString('vi-VN', { year:'numeric', month:'short', day:'numeric' });
+  }
+
+  // Tính reading time
+  function calcReadingTime(content='') {
+    return Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
+  }
+
+  // Badges
+  function getBadgeClass(cat) {
+    return {'News':'badge-news','Insight':'badge-insight','Coin Analysis':'badge-coin','Market Update':'badge-market','On-chain':'badge-onchain'}[cat]||'badge-news';
+  }
+
+  // Toast notification
+  function toast(msg, type='success') {
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(), 3000);
+  }
+
+  // ════════════════════════════════════
+  //  STORAGE
+  // ════════════════════════════════════
+  function savePosts() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    updatePostCount();
+  }
+
+  function loadFromStorage() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        posts = JSON.parse(raw);
+      } catch(e) {
+        posts = [];
+      }
+    }
+  }
+
+  function updatePostCount() {
+    $('postCountText').textContent = `${posts.length} bài viết`;
+    $('postCount').classList.remove('hidden');
+  }
+
+  // ════════════════════════════════════
+  //  MARKDOWN EDITOR
+  // ════════════════════════════════════
+
+  // Xử lý YouTube embed trong preview
+  function processForPreview(raw) {
+    const ytRegex = /(?:^|\n)(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)[^\s]*)/gm;
+    return raw.replace(ytRegex, (match, url, videoId) => {
+      return `\n<div class="yt-embed"><iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen loading="lazy" title="YouTube"></iframe></div>\n`;
+    });
+  }
+
+  // Live preview
+  function updatePreview() {
+    const raw = $('mdContent').value;
+    const processed = processForPreview(raw);
+    $('mdPreview').innerHTML = marked.parse(processed);
+    // Syntax highlight
+    $('mdPreview').querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+  }
+
+  // Word count
+  function updateWordCount() {
+    const words = $('mdContent').value.trim().split(/\s+/).filter(Boolean).length;
+    $('wordCount').textContent = `${words} words • ~${Math.max(1,Math.ceil(words/200))} min read`;
+  }
+
+  // Switch editor tab
+  function switchTab(tab) {
+    currentTab = tab;
+    ['editor','preview','split'].forEach(t => {
+      const btn = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+      if(btn) {
+        btn.classList.toggle('active', t === tab);
+        btn.classList.toggle('border-neon', t === tab);
+        btn.classList.toggle('text-neon', t === tab);
+        btn.classList.toggle('bg-neon/5', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-muted', t !== tab);
+      }
+    });
+
+    const editorPane = $('editorPane');
+    const previewPane = $('previewPane');
+    const editorWrap = $('editorWrap');
+
+    if (tab === 'editor') {
+      editorPane.classList.remove('hidden');
+      previewPane.classList.add('hidden');
+      editorWrap.style.display = '';
+      editorWrap.className = editorWrap.className.replace('flex','') ;
+    } else if (tab === 'preview') {
+      editorPane.classList.add('hidden');
+      previewPane.classList.remove('hidden');
+      updatePreview();
+    } else if (tab === 'split') {
+      editorPane.classList.remove('hidden');
+      previewPane.classList.remove('hidden');
+      editorWrap.style.display = 'grid';
+      editorWrap.style.gridTemplateColumns = '1fr 1fr';
+      updatePreview();
+    }
+  }
+
+  // Insert Markdown at cursor
+  function insertMd(before, after, placeholder) {
+    const ta = $('mdContent');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const selected = ta.value.substring(start, end) || placeholder;
+    const insertion = before + selected + after;
+    ta.value = ta.value.substring(0, start) + insertion + ta.value.substring(end);
+    ta.selectionStart = start + before.length;
+    ta.selectionEnd = start + before.length + selected.length;
+    ta.focus();
+    updatePreview();
+    updateWordCount();
+  }
+
+  function insertLink() {
+    const url = prompt('Nhập URL:','https://');
+    if (!url) return;
+    const text = prompt('Nhập text hiển thị:', 'Link text') || 'Link';
+    insertMd(`[${text}](${url})`, '', '');
+  }
+
+  function insertImage() {
+    const url = prompt('Nhập URL ảnh:', 'https://');
+    if (!url) return;
+    const alt = prompt('Nhập alt text:', 'Image') || 'Image';
+    insertMd(`\n![${alt}](${url})\n`, '', '');
+  }
+
+  function insertYoutube() {
+    const url = prompt('Paste YouTube URL:', 'https://www.youtube.com/watch?v=');
+    if (!url) return;
+    insertMd('\n' + url + '\n', '', '');
+  }
+
+  function insertTable() {
+    const tbl = `
+| Cột 1 | Cột 2 | Cột 3 |
+|-------|-------|-------|
+| A     | B     | C     |
+| D     | E     | F     |
+`;
+    insertMd(tbl, '', '');
+  }
+
+  // ════════════════════════════════════
+  //  FORM: GET / SET / CLEAR
+  // ════════════════════════════════════
+  function getFormData() {
+    const title    = $('fTitle').value.trim();
+    const slug     = $('fSlug').value.trim() || generateSlug(title);
+    const category = $('fCategory').value;
+    const tags     = $('fTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+    const author   = $('fAuthor').value.trim() || 'Crypto Daily Team';
+    const image    = $('fImage').value.trim();
+    const excerpt  = $('fExcerpt').value.trim();
+    const content  = $('mdContent').value.trim();
+    return { title, slug, category, tags, author, featuredImage: image, excerpt, content };
+  }
+
+  function validateForm(data) {
+    if (!data.title) { toast('⚠️ Title không được để trống!', 'error'); return false; }
+    if (!data.category) { toast('⚠️ Hãy chọn Category!', 'error'); return false; }
+    if (!data.excerpt) { toast('⚠️ Excerpt không được để trống!', 'error'); return false; }
+    if (!data.content) { toast('⚠️ Content không được để trống!', 'error'); return false; }
+    return true;
+  }
+
+  function clearForm() {
+    ['fTitle','fSlug','fTags','fImage','fExcerpt','mdContent'].forEach(id => { $(id).value = ''; });
+    $('fCategory').value = '';
+    $('fAuthor').value = 'Crypto Daily Team';
+    $('imagePreview').classList.add('hidden');
+    $('formTitle').textContent = '✍️ Viết bài mới';
+    $('formSubtitle').textContent = 'Điền thông tin và publish hoặc save draft';
+    $('cancelEditBtn').classList.add('hidden');
+    $('editingId').classList.add('hidden');
+    editingId = null;
+    updateWordCount();
+    updatePreview();
+    $('excerptCount').textContent = '0/300';
+  }
+
+  function fillForm(post) {
+    $('fTitle').value = post.title || '';
+    $('fSlug').value = post.slug || '';
+    $('fCategory').value = post.category || '';
+    $('fTags').value = (post.tags||[]).join(', ');
+    $('fAuthor').value = post.author || 'Crypto Daily Team';
+    $('fImage').value = post.featuredImage || '';
+    $('fExcerpt').value = post.excerpt || '';
+    $('mdContent').value = post.content || '';
+    $('excerptCount').textContent = `${(post.excerpt||'').length}/300`;
+
+    // Show image preview if URL exists
+    if (post.featuredImage) {
+      $('imagePreviewEl').src = post.featuredImage;
+      $('imagePreview').classList.remove('hidden');
+    } else {
+      $('imagePreview').classList.add('hidden');
+    }
+
+    updateWordCount();
+    updatePreview();
+
+    editingId = post.id;
+    $('formTitle').textContent = '✏️ Chỉnh sửa bài viết';
+    $('formSubtitle').textContent = `Đang chỉnh sửa: "${post.title}"`;
+    $('cancelEditBtn').classList.remove('hidden');
+    $('editingId').classList.remove('hidden');
+    $('editingId').textContent = `ID: ${post.id}`;
+
+    // Scroll to form
+    document.querySelector('.bg-card').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  // ════════════════════════════════════
+  //  SAVE POST
+  // ════════════════════════════════════
+  function savePost(status) {
+    const data = getFormData();
+    if (!validateForm(data)) return;
+
+    // Check slug uniqueness (nếu tạo mới hoặc slug đã thay đổi)
+    const slugExists = posts.some(p => p.slug === data.slug && p.id !== editingId);
+    if (slugExists) {
+      data.slug = data.slug + '-' + genId().slice(0,4);
+    }
+
+    const rt = calcReadingTime(data.content);
+
+    if (editingId) {
+      // Update existing
+      const idx = posts.findIndex(p => p.id === editingId);
+      if (idx > -1) {
+        posts[idx] = {
+          ...posts[idx],
+          ...data,
+          status,
+          readingTime: rt,
+          updatedAt: new Date().toISOString(),
+          // Giữ nguyên publishedAt nếu đã publish, cập nhật nếu mới publish
+          publishedAt: status === 'published' && posts[idx].status !== 'published'
+            ? new Date().toISOString()
+            : posts[idx].publishedAt,
+        };
+      }
+      toast(`✅ Đã cập nhật bài viết${status === 'draft' ? ' (Draft)' : ''}!`);
+    } else {
+      // Create new
+      const newPost = {
+        id: genId(),
+        ...data,
+        status,
+        readingTime: rt,
+        publishedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+      posts.unshift(newPost);
+      toast(status === 'published' ? '🚀 Đã publish bài viết!' : '💾 Đã lưu draft!');
+    }
+
+    savePosts();
+    renderPostsTable(posts);
+    clearForm();
+  }
+
+  // ════════════════════════════════════
+  //  POSTS TABLE
+  // ════════════════════════════════════
+  function renderPostsTable(data) {
+    const tbody = $('postsTableBody');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-16 text-muted">
+        <div class="text-3xl mb-3">📄</div>
+        <p>Chưa có bài viết nào.</p>
+        <p class="text-xs mt-1">Hãy viết bài đầu tiên ở form bên trên.</p>
+      </td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(p => {
+      const badgeClass = getBadgeClass(p.category);
+      const statusClass = p.status === 'published' ? 'badge-coin' : 'badge-draft';
+      return `
+        <tr class="post-row border-b border-border/50 transition-colors">
+          <td class="px-5 py-4">
+            <div class="flex items-start gap-3">
+              ${p.featuredImage ? `<img src="${p.featuredImage}" alt="${p.title}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-border hidden sm:block" loading="lazy" onerror="this.style.display='none'" />` : ''}
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-textMain truncate max-w-xs">${p.title}</p>
+                <p class="text-xs text-muted font-mono mt-0.5">${p.slug}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-4 hidden sm:table-cell">
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full ${badgeClass}">${p.category}</span>
+          </td>
+          <td class="px-4 py-4 hidden md:table-cell">
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full ${statusClass}">${p.status === 'published' ? '✓ Published' : '◷ Draft'}</span>
+          </td>
+          <td class="px-4 py-4 hidden lg:table-cell">
+            <span class="text-xs text-muted">${formatDate(p.publishedAt)}</span>
+          </td>
+          <td class="px-5 py-4">
+            <div class="flex items-center justify-end gap-1.5">
+              <a href="post.html?slug=${p.slug}" target="_blank"
+                 class="p-1.5 rounded-lg border border-border text-muted hover:text-neon hover:border-neon/30 transition-all"
+                 title="Preview">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </a>
+              <button onclick="editPost('${p.id}')"
+                class="p-1.5 rounded-lg border border-border text-muted hover:text-gold hover:border-gold/30 transition-all"
+                title="Edit">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button onclick="toggleStatus('${p.id}')"
+                class="p-1.5 rounded-lg border border-border text-muted hover:text-blue-400 hover:border-blue-400/30 transition-all"
+                title="${p.status==='published'?'Set as Draft':'Publish'}">
+                ${p.status==='published'
+                  ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/><line x1="19" y1="5" x2="22" y2="2"/></svg>`
+                  : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`
+                }
+              </button>
+              <button onclick="deletePost('${p.id}', '${p.title.replace(/'/g,"\\'")}') "
+                class="p-1.5 rounded-lg border border-border text-muted hover:text-red-400 hover:border-red-400/30 transition-all"
+                title="Delete">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ════════════════════════════════════
+  //  CRUD ACTIONS
+  // ════════════════════════════════════
+  function editPost(id) {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    fillForm(post);
+  }
+
+  function deletePost(id, title) {
+    deleteTargetId = id;
+    $('deletePostTitle').textContent = `"${title}"`;
+    $('deleteModal').classList.add('show');
+  }
+
+  function toggleStatus(id) {
+    const idx = posts.findIndex(p=>p.id===id);
+    if (idx<0) return;
+    const prev = posts[idx].status;
+    posts[idx].status = prev === 'published' ? 'draft' : 'published';
+    if (posts[idx].status === 'published' && !posts[idx].publishedAt) {
+      posts[idx].publishedAt = new Date().toISOString();
+    }
+    savePosts();
+    renderPostsTable(posts);
+    toast(posts[idx].status === 'published' ? '✅ Đã publish!' : '◷ Đã set về draft!');
+  }
+
+  // ════════════════════════════════════
+  //  EXPORT / IMPORT JSON
+  // ════════════════════════════════════
+  function exportJSON() {
+    const data = JSON.stringify(posts, null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'posts.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast(`📥 Đã export ${posts.length} bài viết thành posts.json`);
+  }
+
+  function importJSON(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported)) throw new Error('Không phải mảng JSON');
+        // Merge: giữ bài cũ nếu slug trùng, thêm bài mới
+        const existingSlugs = new Set(posts.map(p=>p.slug));
+        let addedCount = 0;
+        let updatedCount = 0;
+        imported.forEach(np => {
+          if (!np.id) np.id = genId();
+          const existIdx = posts.findIndex(p=>p.slug===np.slug);
+          if (existIdx>=0) {
+            posts[existIdx] = np;
+            updatedCount++;
+          } else {
+            posts.push(np);
+            addedCount++;
+          }
+        });
+        savePosts();
+        renderPostsTable(posts);
+        toast(`✅ Import thành công: ${addedCount} bài mới, ${updatedCount} bài cập nhật`);
+      } catch(err) {
+        toast('❌ File JSON không hợp lệ: ' + err.message, 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ════════════════════════════════════
+  //  INIT & EVENT LISTENERS
+  // ════════════════════════════════════
+  async function init() {
+    // Load từ localStorage trước
+    loadFromStorage();
+
+    // Nếu localStorage rỗng, thử fetch từ data/posts.json
+    if (!posts.length) {
+      try {
+        const res = await fetch('./data/posts.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            posts = data;
+            savePosts();
+            toast(`📂 Đã load ${posts.length} bài từ data/posts.json`, 'info');
+          }
+        }
+      } catch(e) { /* ignore */ }
+    }
+
+    renderPostsTable(posts);
+    updatePostCount();
+  }
+
+  // Auto-generate slug từ title
+  $('fTitle').addEventListener('input', e => {
+    if (!editingId) {  // Chỉ auto-gen khi tạo mới
+      $('fSlug').value = generateSlug(e.target.value);
+    }
+  });
+
+  // Image preview
+  $('fImage').addEventListener('input', e => {
+    const url = e.target.value.trim();
+    if (url) {
+      $('imagePreviewEl').src = url;
+      $('imagePreview').classList.remove('hidden');
+    } else {
+      $('imagePreview').classList.add('hidden');
+    }
+  });
+
+  $('clearImage').addEventListener('click', () => {
+    $('fImage').value = '';
+    $('imagePreview').classList.add('hidden');
+  });
+
+  // Excerpt counter
+  $('fExcerpt').addEventListener('input', e => {
+    $('excerptCount').textContent = `${e.target.value.length}/300`;
+  });
+
+  // Markdown live update
+  $('mdContent').addEventListener('input', () => {
+    updateWordCount();
+    if (currentTab === 'preview' || currentTab === 'split') updatePreview();
+  });
+
+  // Tab keyboard shortcut (Ctrl+P = preview)
+  $('mdContent').addEventListener('keydown', e => {
+    // Tab key = insert spaces instead of losing focus
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.substring(0, start) + '  ' + e.target.value.substring(end);
+      e.target.selectionStart = e.target.selectionEnd = start + 2;
+    }
+  });
+
+  // Buttons
+  $('publishBtn').addEventListener('click', () => savePost('published'));
+  $('draftBtn').addEventListener('click', () => savePost('draft'));
+  $('clearFormBtn').addEventListener('click', () => { if(confirm('Xóa toàn bộ form?')) clearForm(); });
+  $('cancelEditBtn').addEventListener('click', clearForm);
+  $('exportBtn').addEventListener('click', exportJSON);
+
+  // Import file
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) importJSON(file);
+    e.target.value = ''; // Reset input
+  });
+
+  // Delete modal
+  $('cancelDelete').addEventListener('click', () => {
+    $('deleteModal').classList.remove('show');
+    deleteTargetId = null;
+  });
+  $('confirmDelete').addEventListener('click', () => {
+    if (deleteTargetId) {
+      posts = posts.filter(p => p.id !== deleteTargetId);
+      savePosts();
+      renderPostsTable(posts);
+      toast('🗑️ Đã xóa bài viết!', 'info');
+    }
+    $('deleteModal').classList.remove('show');
+    deleteTargetId = null;
+  });
+
+  // Admin search
+  let searchTimer;
+  $('adminSearch').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) { renderPostsTable(posts); return; }
+      const filtered = posts.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        (p.tags||[]).some(t=>t.toLowerCase().includes(q))
+      );
+      renderPostsTable(filtered);
+    }, 250);
+  });
+
+  // Close modal on backdrop click
+  $('deleteModal').addEventListener('click', e => {
+    if (e.target === $('deleteModal')) {
+      $('deleteModal').classList.remove('show');
+      deleteTargetId = null;
+    }
+  });
+
+  // Start
+  init();
+  </script>
+</body>
+</html>

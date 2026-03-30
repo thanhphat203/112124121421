@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Loading... — Crypto Daily Insights</title>
+  <meta name="description" id="pageDesc" content="" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Marked.js để render Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- highlight.js cho code blocks -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg:       '#0a0a0a',
+            surface:  '#111111',
+            card:     '#161616',
+            border:   '#222222',
+            neon:     '#00ff9d',
+            gold:     '#ffd700',
+            muted:    '#888888',
+            textMain: '#f0f0f0',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body:    ['Outfit', 'sans-serif'],
+            mono:    ['"DM Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #f0f0f0;
+      font-family: 'Outfit', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Noise grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      opacity: 0.4;
+    }
+
+    .neon-text  { color: #00ff9d; }
+    .gold-text  { color: #ffd700; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #00ff9d44; border-radius: 4px; }
+
+    /* ── Article prose styles ── */
+    .article-body { font-size: 1.0625rem; line-height: 1.8; color: #d4d4d4; }
+    .article-body h1,.article-body h2,.article-body h3,.article-body h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: #f0f0f0;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+    .article-body h1 { font-size: 2rem; }
+    .article-body h2 {
+      font-size: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #222;
+    }
+    .article-body h3 { font-size: 1.2rem; color: #00ff9d; }
+    .article-body h4 { font-size: 1rem; color: #ffd700; }
+    .article-body p { margin-bottom: 1.25rem; }
+    .article-body strong { color: #f0f0f0; font-weight: 600; }
+    .article-body em { color: #aaa; font-style: italic; }
+    .article-body a { color: #00ff9d; text-decoration: underline; text-underline-offset: 3px; }
+    .article-body a:hover { opacity: 0.8; }
+    .article-body ul, .article-body ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+    .article-body li { margin-bottom: 0.4rem; }
+    .article-body ul li { list-style: none; position: relative; padding-left: 0.5rem; }
+    .article-body ul li::before { content: '▸'; color: #00ff9d; position: absolute; left: -1rem; }
+    .article-body ol { list-style: decimal; }
+    .article-body ol li { color: #d4d4d4; }
+    .article-body blockquote {
+      border-left: 3px solid #00ff9d;
+      background: rgba(0,255,157,0.04);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #aaa;
+      font-style: italic;
+    }
+    .article-body blockquote p { margin: 0; }
+    .article-body code:not(.hljs) {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #00ff9d;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85em;
+      padding: 0.15em 0.45em;
+      border-radius: 4px;
+    }
+    .article-body pre {
+      background: #111 !important;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    .article-body pre code { background: none !important; border: none !important; padding: 0 !important; color: inherit !important; font-size: inherit !important; }
+    .article-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+    .article-body th {
+      background: #161616;
+      color: #00ff9d;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border: 1px solid #222;
+      white-space: nowrap;
+    }
+    .article-body td {
+      padding: 0.65rem 1rem;
+      border: 1px solid #1e1e1e;
+      color: #ccc;
+    }
+    .article-body tr:hover td { background: rgba(255,255,255,0.02); }
+    .article-body img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #222;
+      margin: 1.5rem 0;
+    }
+    /* YouTube iframe wrapper */
+    .article-body .yt-embed {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #222;
+      margin: 1.5rem 0;
+    }
+    .article-body .yt-embed iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .article-body hr {
+      border: none;
+      border-top: 1px solid #222;
+      margin: 2rem 0;
+    }
+
+    /* ── TOC ── */
+    .toc-link {
+      display: block;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.8rem;
+      color: #888;
+      border-left: 2px solid transparent;
+      text-decoration: none;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+    .toc-link:hover { color: #f0f0f0; border-color: #00ff9d44; }
+    .toc-link.active { color: #00ff9d; border-color: #00ff9d; background: rgba(0,255,157,0.04); }
+    .toc-h3 { padding-left: 1.5rem; font-size: 0.75rem; }
+
+    /* ── Category badges ── */
+    .badge-news    { background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.3); }
+    .badge-insight { background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.3); }
+    .badge-coin    { background:rgba(0,255,157,.12);color:#00ff9d;border:1px solid rgba(0,255,157,.25); }
+    .badge-market  { background:rgba(255,215,0,.12);color:#ffd700;border:1px solid rgba(255,215,0,.25); }
+    .badge-onchain { background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3); }
+
+    /* ── Skeleton ── */
+    .skeleton { background: linear-gradient(90deg,#1a1a1a 25%,#222 50%,#1a1a1a 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:6px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ── Progress bar ── */
+    #readingProgress {
+      position: fixed; top: 0; left: 0; z-index: 100;
+      height: 2px; width: 0%;
+      background: linear-gradient(90deg, #00ff9d, #ffd700);
+      transition: width 0.1s;
+      box-shadow: 0 0 8px rgba(0,255,157,0.6);
+    }
+
+    /* ── Fade in ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fadeUp 0.5s ease forwards; opacity:0; }
+
+    .line-clamp-2 { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+
+    /* Copy tooltip */
+    .copied-msg {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      background: #00ff9d; color: #0a0a0a; padding: 0.5rem 1.25rem;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      animation: toastIn 0.3s ease; z-index: 9999;
+    }
+    @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  </style>
+</head>
+<body class="relative min-h-screen">
+
+  <!-- Reading progress bar -->
+  <div id="readingProgress"></div>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-50 border-b border-border backdrop-blur-xl relative" style="background:rgba(10,10,10,0.92)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <a href="index.html" class="flex items-center gap-3 group">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#00ff9d,#00cc7a)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-lg tracking-tight">Crypto<span class="neon-text">Daily</span></span>
+        </a>
+
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="text-sm text-muted hover:text-textMain transition-colors flex items-center gap-1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Back
+          </a>
+          <a href="admin.html" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-neon/30 text-neon hover:bg-neon/10 transition-all">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Admin
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN
+  ════════════════════════════════════════════ -->
+  <main class="relative z-10">
+
+    <!-- Loading Skeleton -->
+    <div id="loadingSkeleton" class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+      <div class="skeleton h-5 w-28 mb-6"></div>
+      <div class="skeleton h-10 w-full mb-2"></div>
+      <div class="skeleton h-10 w-3/4 mb-6"></div>
+      <div class="skeleton rounded-2xl mb-8" style="aspect-ratio:16/9"></div>
+      <div class="skeleton h-4 w-full mb-2"></div>
+      <div class="skeleton h-4 w-5/6 mb-2"></div>
+      <div class="skeleton h-4 w-4/6 mb-2"></div>
+      <div class="skeleton h-4 w-full mb-2"></div>
+      <div class="skeleton h-4 w-3/4"></div>
+    </div>
+
+    <!-- Post Content -->
+    <div id="postContent" class="hidden">
+
+      <!-- Featured Image Full Width -->
+      <div id="featuredImageWrap" class="hidden relative overflow-hidden" style="max-height:520px">
+        <img id="featuredImage" src="" alt=""
+             class="w-full h-full object-cover"
+             style="max-height:520px;object-position:center" />
+        <div class="absolute inset-0" style="background:linear-gradient(to bottom, transparent 40%, rgba(10,10,10,0.8) 100%)"></div>
+      </div>
+
+      <!-- Post Header -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+        <div class="fade-up" style="animation-delay:0ms">
+          <div class="flex flex-wrap items-center gap-3 mb-5">
+            <span id="postCategory" class="text-xs font-medium px-2.5 py-1 rounded-full"></span>
+            <span class="text-muted text-xs">•</span>
+            <span id="postDate" class="text-xs text-muted"></span>
+            <span class="text-muted text-xs">•</span>
+            <span id="postReadingTime" class="text-xs text-muted font-mono flex items-center gap-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              — min read
+            </span>
+            <span class="text-muted text-xs">•</span>
+            <span id="postAuthor" class="text-xs text-muted"></span>
+          </div>
+          <h1 id="postTitle" class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-textMain leading-tight mb-5"></h1>
+          <p id="postExcerpt" class="text-lg text-muted leading-relaxed mb-6 max-w-2xl"></p>
+
+          <!-- Tags -->
+          <div id="postTags" class="flex flex-wrap gap-2 mb-8"></div>
+
+          <!-- Share Bar -->
+          <div class="flex flex-wrap items-center gap-3 pb-8 border-b border-border">
+            <span class="text-xs text-muted font-medium uppercase tracking-wider">Share:</span>
+            <button id="shareTwitter" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              X (Twitter)
+            </button>
+            <button id="shareTelegram" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+              Telegram
+            </button>
+            <button id="copyLink" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Article Grid: TOC + Body -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div class="flex gap-12 items-start">
+
+          <!-- TOC Sidebar (desktop) -->
+          <aside id="tocWrap" class="hidden xl:block w-56 flex-shrink-0 sticky top-24">
+            <div class="bg-card border border-border rounded-xl p-4">
+              <h4 class="font-display font-semibold text-xs text-textMain uppercase tracking-wider mb-3">Table of Contents</h4>
+              <nav id="tocNav" class="space-y-0.5"></nav>
+            </div>
+          </aside>
+
+          <!-- Article Body -->
+          <article class="flex-1 min-w-0">
+            <div id="articleBody" class="article-body max-w-2xl"></div>
+
+            <!-- Bottom Share -->
+            <div class="mt-12 pt-8 border-t border-border">
+              <p class="text-sm text-muted mb-4">Bài viết có hữu ích? Chia sẻ với cộng đồng crypto:</p>
+              <div class="flex flex-wrap gap-3">
+                <button id="shareTwitterBottom" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                  Share on X
+                </button>
+                <button id="shareTelegramBottom" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border border-border text-muted hover:border-neon/40 hover:text-textMain transition-all">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                  Share on Telegram
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Related Posts -->
+      <section class="border-t border-border bg-surface py-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-1 h-6 rounded-full bg-neon" style="box-shadow:0 0 10px #00ff9d88"></div>
+            <h2 class="font-display font-bold text-xl text-textMain">Related Articles</h2>
+            <div class="h-px flex-1 bg-border"></div>
+          </div>
+          <div id="relatedPosts" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 404 State -->
+    <div id="notFound" class="hidden max-w-2xl mx-auto px-4 py-32 text-center">
+      <div class="text-6xl mb-6">📄</div>
+      <h1 class="font-display font-bold text-2xl text-textMain mb-3">Bài viết không tồn tại</h1>
+      <p class="text-muted mb-8">Slug này không khớp với bất kỳ bài viết nào. Có thể URL bị sai hoặc bài đã bị xóa.</p>
+      <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-bg"
+         style="background:linear-gradient(135deg,#00ff9d,#00cc7a)">
+        ← Về trang chủ
+      </a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-border bg-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="font-display font-bold text-sm">Crypto<span class="neon-text">Daily</span></span>
+      </a>
+      <p class="text-xs text-muted">Nội dung chỉ mang tính tham khảo. Không phải lời khuyên tài chính.</p>
+      <a href="admin.html" class="text-xs text-muted hover:text-neon transition-colors">Admin Panel →</a>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════ -->
+  <script>
+  // ── Helpers ──
+  const $ = id => document.getElementById(id);
+  const slug = new URLSearchParams(window.location.search).get('slug');
+
+  function formatDate(dateStr) {
+    return new Date(dateStr).toLocaleDateString('vi-VN', { year:'numeric', month:'long', day:'numeric' });
+  }
+  function calcReadingTime(content='') {
+    return Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
+  }
+  function getBadgeClass(cat) {
+    return {'News':'badge-news','Insight':'badge-insight','Coin Analysis':'badge-coin','Market Update':'badge-market','On-chain':'badge-onchain'}[cat]||'badge-news';
+  }
+
+  // ── Configure Marked.js + YouTube auto-embed ──
+  function processContent(raw) {
+    // Convert YouTube links to iframe embeds
+    const ytRegex = /(?:^|\n)(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)[^\s]*)/gm;
+    let processed = raw.replace(ytRegex, (match, url, videoId) => {
+      return `\n<div class="yt-embed"><iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen loading="lazy" title="YouTube video"></iframe></div>\n`;
+    });
+    return processed;
+  }
+
+  // ── Build Table of Contents ──
+  function buildTOC() {
+    const body = $('articleBody');
+    const headings = body.querySelectorAll('h2, h3');
+    if (headings.length < 2) { $('tocWrap').classList.add('hidden'); return; }
+
+    const nav = $('tocNav');
+    nav.innerHTML = '';
+    const headingEls = [];
+
+    headings.forEach((h, i) => {
+      // Give each heading an ID
+      if (!h.id) {
+        h.id = 'heading-' + i + '-' + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g,'');
+      }
+      const link = document.createElement('a');
+      link.href = '#' + h.id;
+      link.textContent = h.textContent;
+      link.className = 'toc-link' + (h.tagName==='H3' ? ' toc-h3' : '');
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById(h.id).scrollIntoView({ behavior:'smooth', block:'start' });
+      });
+      nav.appendChild(link);
+      headingEls.push({ el: h, link });
+    });
+
+    $('tocWrap').classList.remove('hidden');
+
+    // Highlight active TOC item on scroll
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          headingEls.forEach(item => {
+            item.link.classList.toggle('active', item.el === entry.target);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -75% 0px' });
+
+    headingEls.forEach(item => observer.observe(item.el));
+  }
+
+  // ── Reading progress bar ──
+  window.addEventListener('scroll', () => {
+    const article = $('articleBody');
+    if (!article) return;
+    const rect = article.getBoundingClientRect();
+    const total = article.offsetHeight;
+    const scrolled = -rect.top + window.innerHeight * 0.5;
+    const pct = Math.max(0, Math.min(100, (scrolled/total)*100));
+    $('readingProgress').style.width = pct + '%';
+  });
+
+  // ── Render related posts ──
+  function renderRelated(current, allPosts) {
+    const related = allPosts
+      .filter(p => p.slug !== current.slug && p.status==='published' && p.category === current.category)
+      .slice(0, 3);
+
+    if (!related.length) {
+      document.querySelector('section').style.display='none';
+      return;
+    }
+
+    $('relatedPosts').innerHTML = related.map(p => {
+      const rt = p.readingTime || calcReadingTime(p.content);
+      const badge = getBadgeClass(p.category);
+      return `
+        <a href="post.html?slug=${p.slug}" class="bg-card border border-border rounded-2xl overflow-hidden group hover:border-neon/20 transition-all block">
+          ${p.featuredImage ? `<div class="overflow-hidden" style="aspect-ratio:16/9">
+            <img src="${p.featuredImage}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy"/>
+          </div>` : ''}
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full ${badge}">${p.category}</span>
+              <span class="text-xs text-muted font-mono">${rt} min</span>
+            </div>
+            <h3 class="font-display font-semibold text-sm text-textMain line-clamp-2 group-hover:text-neon transition-colors leading-snug">${p.title}</h3>
+            <p class="text-xs text-muted mt-2">${formatDate(p.publishedAt)}</p>
+          </div>
+        </a>`;
+    }).join('');
+  }
+
+  // ── Share buttons ──
+  function setupShare(post) {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent(post.title);
+
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${title}&url=${url}`;
+    const telegramUrl = `https://t.me/share/url?url=${url}&text=${title}`;
+
+    [$('shareTwitter'), $('shareTwitterBottom')].forEach(btn => {
+      if(btn) btn.addEventListener('click', ()=>window.open(twitterUrl,'_blank'));
+    });
+    [$('shareTelegram'), $('shareTelegramBottom')].forEach(btn => {
+      if(btn) btn.addEventListener('click', ()=>window.open(telegramUrl,'_blank'));
+    });
+    $('copyLink').addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href).then(()=>{
+        const toast = document.createElement('div');
+        toast.className = 'copied-msg';
+        toast.textContent = '✓ Link đã được copy!';
+        document.body.appendChild(toast);
+        setTimeout(()=>toast.remove(), 2500);
+      });
+    });
+  }
+
+  // ── LOAD POST ──
+  async function loadPost() {
+    if (!slug) { showNotFound(); return; }
+
+    try {
+      let allPosts = [];
+      const local = localStorage.getItem('cryptodaily_posts');
+      if (local) {
+        allPosts = JSON.parse(local);
+      } else {
+        const res = await fetch('./data/posts.json');
+        if (!res.ok) throw new Error('Fetch failed');
+        allPosts = await res.json();
+      }
+
+      const post = allPosts.find(p => p.slug === slug && p.status === 'published');
+      if (!post) { showNotFound(); return; }
+
+      // ── Update page meta ──
+      document.title = `${post.title} — Crypto Daily Insights`;
+      $('pageDesc').content = post.excerpt;
+
+      // ── Featured image ──
+      if (post.featuredImage) {
+        $('featuredImageWrap').classList.remove('hidden');
+        $('featuredImage').src = post.featuredImage;
+        $('featuredImage').alt = post.title;
+      }
+
+      // ── Header info ──
+      $('postTitle').textContent = post.title;
+      $('postExcerpt').textContent = post.excerpt;
+      $('postDate').textContent = formatDate(post.publishedAt);
+      $('postAuthor').textContent = '✍️ ' + (post.author || 'Crypto Daily Team');
+      const rt = post.readingTime || calcReadingTime(post.content);
+      $('postReadingTime').innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${rt} min read`;
+      $('postCategory').textContent = post.category;
+      $('postCategory').className = `text-xs font-medium px-2.5 py-1 rounded-full ${getBadgeClass(post.category)}`;
+
+      // ── Tags ──
+      if (post.tags && post.tags.length) {
+        $('postTags').innerHTML = post.tags.map(t =>
+          `<a href="index.html" class="text-xs text-muted border border-border hover:border-neon/30 hover:text-textMain rounded-full px-3 py-1 transition-all">#${t}</a>`
+        ).join('');
+      }
+
+      // ── Render Markdown content ──
+      const processed = processContent(post.content || '');
+      $('articleBody').innerHTML = marked.parse(processed);
+
+      // ── Syntax highlight ──
+      $('articleBody').querySelectorAll('pre code').forEach(block => {
+        hljs.highlightElement(block);
+      });
+
+      // ── TOC ──
+      buildTOC();
+
+      // ── Share ──
+      setupShare(post);
+
+      // ── Related ──
+      renderRelated(post, allPosts);
+
+      // ── Show content ──
+      $('loadingSkeleton').classList.add('hidden');
+      $('postContent').classList.remove('hidden');
+
+    } catch(err) {
+      console.error('Lỗi load post:', err);
+      showNotFound();
+    }
+  }
+
+  function showNotFound() {
+    $('loadingSkeleton').classList.add('hidden');
+    $('notFound').classList.remove('hidden');
+  }
+
+  // ── Start ──
+  loadPost();
+  </script>
+</body>
+</html>
